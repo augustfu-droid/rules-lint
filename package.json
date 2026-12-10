@@ -1,0 +1,46 @@
+{
+  "name": "rules-lint",
+  "version": "1.0.0",
+  "description": "Zero-dependency local auditor for CLAUDE.md, AGENTS.md, .cursorrules & copilot-instructions.md: catches hidden Unicode backdoors, stealth HTML injections, context token bloat, and cross-tool rule conflicts.",
+  "type": "module",
+  "bin": {
+    "rules-lint": "./bin/rules-lint.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "claude-md",
+    "agents-md",
+    "cursorrules",
+    "windsurf",
+    "copilot-instructions",
+    "prompt-injection",
+    "unicode",
+    "trojan-source",
+    "ai-security",
+    "mcp",
+    "linter",
+    "devtools"
+  ],
+  "author": "Kestrel DevTools <augustfu-droid@users.noreply.github.com>",
+  "license": "MIT",
+  "homepage": "https://kestreldevtools.site/rules.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/augustfu-droid/rules-lint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/augustfu-droid/rules-lint/issues"
+  }
+}
