@@ -1,5 +1,10 @@
 # rules-lint — AI Rule File Backdoor, Conflict & Token Bloat Auditor
 
+[![npm version](https://img.shields.io/npm/v/rules-lint?color=14B8A6&style=flat-square)](https://www.npmjs.com/package/rules-lint)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-22C55E?style=flat-square)](./package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
+[![rules-lint MCP server](https://glama.ai/mcp/servers/augustfu-droid/rules-lint/badges/score.svg)](https://glama.ai/mcp/servers/augustfu-droid/rules-lint)
+
 > **Audit `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `.windsurfrules`, and `copilot-instructions.md` before your AI agent blindly obeys them.**  
 > Zero runtime dependencies · 100% offline · Free Browser App ([kestreldevtools.site/rules.html](https://kestreldevtools.site/rules.html)) · Open VSX Extension · Built-in Stdio MCP Server
 
