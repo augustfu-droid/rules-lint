@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "rules-lint": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "rules-lint@1.0.0",
+        "mcp"
+      ]
+    }
+  }
+}

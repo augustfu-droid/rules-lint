@@ -1,0 +1,19 @@
+{
+  "name": "rules-lint",
+  "version": "1.0.0",
+  "description": "Zero-dependency local auditor & stdio MCP server for CLAUDE.md, AGENTS.md, and .cursorrules: catches hidden Unicode backdoors, stealth HTML injections, context bloat, and cross-tool conflicts.",
+  "author": {
+    "name": "Kestrel DevTools",
+    "email": "augustfu-droid@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/augustfu-droid/rules-lint",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "security",
+    "claude-md",
+    "agents-md",
+    "cursorrules"
+  ],
+  "mcpServers": ".mcp.json"
+}
