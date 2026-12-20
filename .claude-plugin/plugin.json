@@ -1,7 +1,7 @@
 {
   "name": "rules-lint",
   "displayName": "Rules Lint — AI Rule File Auditor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency local auditor & stdio MCP server for CLAUDE.md, AGENTS.md, and .cursorrules: catches hidden Unicode backdoors, stealth HTML injections, context bloat, and cross-tool conflicts.",
   "author": {
     "name": "Kestrel DevTools",

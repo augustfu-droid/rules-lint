@@ -30,7 +30,8 @@ test('package.json manifest metadata, bin entry, files list, and repository URLs
   const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 
   assert.equal(pkg.name, 'rules-lint');
-  assert.equal(pkg.version, '1.0.0');
+  assert.equal(pkg.mcpName, 'io.github.augustfu-droid/rules-lint');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.bin?.['rules-lint'], './bin/rules-lint.mjs');
@@ -67,9 +68,10 @@ test('all JSON and text files are BOM-free UTF-8 and Zero-PII', () => {
 });
 
 test('CLI --help and scan --json smoke execution behave deterministically', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const helpRes = spawnSync(process.execPath, [BIN_PATH, '--help'], { encoding: 'utf8', windowsHide: true });
   assert.equal(helpRes.status, 0);
-  assert.match(helpRes.stdout, /rules-lint v1\.0\.0/);
+  assert.match(helpRes.stdout, new RegExp(`rules-lint v${pkg.version.replace(/\./g, '\\.')}`));
   assert.match(helpRes.stdout, /npx rules-lint/);
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-lint-smoke-'));

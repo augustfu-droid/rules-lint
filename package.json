@@ -1,6 +1,7 @@
 {
   "name": "rules-lint",
-  "version": "1.0.0",
+  "mcpName": "io.github.augustfu-droid/rules-lint",
+  "version": "1.0.1",
   "description": "Zero-dependency local auditor for CLAUDE.md, AGENTS.md, .cursorrules & copilot-instructions.md: catches hidden Unicode backdoors, stealth HTML injections, context token bloat, and cross-tool rule conflicts.",
   "type": "module",
   "bin": {

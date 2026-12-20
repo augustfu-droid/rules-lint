@@ -10,7 +10,7 @@ const cmd = args[0];
 if (cmd === 'mcp') {
   startMcpServer();
 } else if (cmd === '--help' || cmd === '-h') {
-  console.log(`rules-lint v1.0.0 — AI Rule File Security, Bloat & Conflict Auditor
+  console.log(`rules-lint v1.0.1 — AI Rule File Security, Bloat & Conflict Auditor
 
 Usage:
   npx rules-lint [scan] [dir] [--json] [--html report.html] [--strict]
@@ -47,7 +47,7 @@ comments, dangerous directives, context token bloat, and cross-tool conflicts.`)
   if (jsonOut) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   } else {
-    console.log(`\nrules-lint v1.0.0 — Audited ${report.fileCount} AI rule file(s)`);
+    console.log(`\nrules-lint v1.0.1 — Audited ${report.fileCount} AI rule file(s)`);
     console.log(
       `Total size: ${report.bloat.totalBytes.toLocaleString()} B (~${report.bloat.totalEstimatedTokens.toLocaleString()} est. tokens, ${report.bloat.pctOf200k}% of 200K window, grade: ${report.bloat.overallGrade})`
     );
