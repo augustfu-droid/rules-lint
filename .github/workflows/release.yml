@@ -1,0 +1,76 @@
+name: Release to npm
+
+# Uses npm Trusted Publishing (OIDC) instead of a long-lived NPM_TOKEN.
+# Note: First package creation on npm (v1.0.0) requires an initial interactive
+# `npm publish --access public` because npmjs.com only enables Trusted Publisher
+# configuration under /package/rules-lint/access once the package exists.
+# After v1.0.0 is live and augustfu-droid/rules-lint + release.yml is linked,
+# future `v*` tag pushes or manual workflow_dispatch runs publish via OIDC.
+#
+# Important: npm prefers OIDC but silently falls back to a token when
+# NODE_AUTH_TOKEN is present. Do not add one here.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Actually publish (unchecked = verify only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Use an npm that supports OIDC
+        run: |
+          npm install -g npm@^11.5.1
+          npm --version
+
+      - name: Full regression before anything ships
+        run: npm test
+
+      - name: Refuse to publish a version that is already on the registry
+        run: |
+          pkg="$(node -p "require('./package.json').version")"
+          if npm view "rules-lint@$pkg" version >/dev/null 2>&1; then
+            echo "rules-lint@$pkg is already published - bump package.json first" >&2
+            exit 1
+          fi
+          echo "rules-lint@$pkg is free to publish"
+
+      - name: Refuse to publish a tag that disagrees with package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pkg="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$pkg" != "$tag" ]; then
+            echo "package.json is $pkg but the tag is $tag" >&2
+            exit 1
+          fi
+          echo "package.json and tag both say $pkg"
+
+      - name: Pack and check the tarball actually contains CLI and MCP entrypoints
+        run: |
+          npm pack --dry-run 2>&1 | tee /tmp/pack.txt
+          for must in bin/rules-lint.mjs src/mcp-server.mjs src/security.mjs src/bloat.mjs src/conflicts.mjs src/discover.mjs src/report-html.mjs; do
+            grep -q "$must" /tmp/pack.txt || { echo "tarball is missing $must" >&2; exit 1; }
+          done
+
+      - name: Publish with OIDC (no token)
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish == true
+        run: npm publish --provenance --access public
