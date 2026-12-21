@@ -11,6 +11,7 @@ const SINGLE_CANDIDATES = [
   'AGENTS.md',
   'GEMINI.md',
   'CODEX.md',
+  'SKILL.md',
   '.cursorrules',
   '.windsurfrules',
   '.github/copilot-instructions.md',
@@ -24,6 +25,8 @@ const DIR_GLOB_CANDIDATES = [
   { dir: '.github/instructions', exts: ['.md'] },
 ];
 
+const SKILL_ROOT_CANDIDATES = ['skills', '.claude/skills', '.agents/skills'];
+
 export function isAiRuleFileName(filePath) {
   if (!filePath || typeof filePath !== 'string') return false;
   const norm = filePath.replace(/\\/g, '/').toLowerCase();
@@ -34,6 +37,7 @@ export function isAiRuleFileName(filePath) {
     base === 'agents.md' ||
     base === 'gemini.md' ||
     base === 'codex.md' ||
+    base === 'skill.md' ||
     base === '.cursorrules' ||
     base === '.windsurfrules' ||
     base === 'copilot-instructions.md' ||
@@ -91,6 +95,23 @@ export function discoverRuleFiles(rootDir) {
       const lower = ent.name.toLowerCase();
       if (spec.exts.some((ext) => lower.endsWith(ext))) {
         pushFile(path.join(absDir, ent.name));
+      }
+    }
+  }
+
+  // Discover dynamic agent skills (SKILL.md) one level under skill directories
+  for (const skillRoot of SKILL_ROOT_CANDIDATES) {
+    const absRoot = path.join(resolvedRoot, skillRoot);
+    if (!fs.existsSync(absRoot)) continue;
+    let entries = [];
+    try {
+      entries = fs.readdirSync(absRoot, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const ent of entries) {
+      if (ent.isDirectory()) {
+        pushFile(path.join(absRoot, ent.name, 'SKILL.md'));
       }
     }
   }
