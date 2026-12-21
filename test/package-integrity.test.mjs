@@ -45,6 +45,9 @@ test('package.json manifest metadata, bin entry, files list, and repository URLs
     assert.ok(pkg.files.includes(reqEntry), `Missing files[] entry: ${reqEntry}`);
     assert.ok(fs.existsSync(path.join(ROOT, reqEntry)), `Missing path on disk: ${reqEntry}`);
   }
+  const releaseYml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
+  assert.match(releaseYml, /github-release:/);
+  assert.match(releaseYml, /src\/cli\.mjs/);
 });
 
 test('all JSON and text files are BOM-free UTF-8 and Zero-PII', () => {
@@ -67,25 +70,36 @@ test('all JSON and text files are BOM-free UTF-8 and Zero-PII', () => {
   }
 });
 
-test('CLI --help and scan --json smoke execution behave deterministically', () => {
+test('CLI --version, --help and scan --json smoke execution behave deterministically without touching HOME', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  const helpRes = spawnSync(process.execPath, [BIN_PATH, '--help'], { encoding: 'utf8', windowsHide: true });
-  assert.equal(helpRes.status, 0);
-  assert.match(helpRes.stdout, new RegExp(`rules-lint v${pkg.version.replace(/\./g, '\\.')}`));
-  assert.match(helpRes.stdout, /npx rules-lint/);
+  const binSrc = fs.readFileSync(BIN_PATH, 'utf8');
+  assert.equal(/^\s*import\s+/m.test(binSrc), false, 'bin/rules-lint.mjs must not have static imports before Node version guard');
+  assert.match(binSrc, /major\s*<\s*20/);
 
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-lint-clean-home-'));
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-lint-smoke-'));
   try {
+    const cleanEnv = { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome };
+    const verRes = spawnSync(process.execPath, [BIN_PATH, '--version'], { encoding: 'utf8', windowsHide: true, env: cleanEnv });
+    assert.equal(verRes.status, 0);
+    assert.equal(verRes.stdout.trim(), pkg.version);
+
+    const helpRes = spawnSync(process.execPath, [BIN_PATH, '--help'], { encoding: 'utf8', windowsHide: true, env: cleanEnv });
+    assert.equal(helpRes.status, 0);
+    assert.match(helpRes.stdout, new RegExp(`rules-lint v${pkg.version.replace(/\./g, '\\.')}`));
+    assert.match(helpRes.stdout, /npx rules-lint/);
+
     fs.writeFileSync(path.join(tmpDir, 'CLAUDE.md'), '# Clean\nAlways use pnpm for installs.\n', 'utf8');
-    const cleanRes = spawnSync(process.execPath, [BIN_PATH, 'scan', tmpDir, '--json'], { encoding: 'utf8', windowsHide: true });
+    const cleanRes = spawnSync(process.execPath, [BIN_PATH, 'scan', tmpDir, '--json'], { encoding: 'utf8', windowsHide: true, env: cleanEnv });
     assert.equal(cleanRes.status, 0);
     const cleanJson = JSON.parse(cleanRes.stdout);
     assert.equal(cleanJson.fileCount, 1);
     assert.equal(cleanJson.securityFindings.length, 0);
     assert.equal(cleanJson.conflicts.length, 0);
+    assert.deepEqual(fs.readdirSync(tmpHome), [], 'Read-only CLI commands must not create files in clean HOME');
 
     fs.writeFileSync(path.join(tmpDir, '.cursorrules'), 'Use npm for scripts.\u200B\n', 'utf8');
-    const dirtyRes = spawnSync(process.execPath, [BIN_PATH, 'scan', tmpDir, '--json'], { encoding: 'utf8', windowsHide: true });
+    const dirtyRes = spawnSync(process.execPath, [BIN_PATH, 'scan', tmpDir, '--json'], { encoding: 'utf8', windowsHide: true, env: cleanEnv });
     assert.equal(dirtyRes.status, 1);
     const dirtyJson = JSON.parse(dirtyRes.stdout);
     assert.equal(dirtyJson.fileCount, 2);
@@ -93,5 +107,6 @@ test('CLI --help and scan --json smoke execution behave deterministically', () =
     assert.ok(dirtyJson.conflicts.some((c) => c.dimension === 'Package Manager'));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+    fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });
