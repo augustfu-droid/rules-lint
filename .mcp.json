@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "rules-lint@1.0.1",
+        "rules-lint@1.1.0",
         "mcp"
       ]
     }

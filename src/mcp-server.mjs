@@ -78,7 +78,7 @@ export function startMcpServer() {
           result: {
             protocolVersion: '2024-11-05',
             capabilities: { tools: {} },
-            serverInfo: { name: 'rules-lint', version: '1.0.1' },
+            serverInfo: { name: 'rules-lint', version: '1.1.0' },
           },
         });
       } else if (msg.method === 'tools/list') {
